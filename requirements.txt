@@ -1,0 +1,26 @@
+# VCT Pro Backend Dependencies
+# =============================
+
+# FastAPI Framework
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+python-dotenv==1.0.0
+
+# Pydantic (Data validation)
+pydantic==2.5.0
+pydantic-settings==2.1.0
+
+# Database (SQL Server)
+sqlalchemy==2.0.25
+pyodbc==5.0.1
+
+# Data Sources
+vlrdevapi>=1.0.0
+beautifulsoup4==4.12.3
+requests==2.31.0
+
+# HTTP Client (for vlrggapi fallback)
+httpx==0.26.0
+
+# Utilities
+python-multipart==0.0.6

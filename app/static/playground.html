@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VCT Pro API Playground</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --text-light: #94a3b8;
+            --bg: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #f1f5f9;
+            --border: #e2e8f0;
+            --success: #22c55e;
+            --error: #ef4444;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: var(--bg);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .logo span {
+            color: var(--primary);
+        }
+
+        .search-box {
+            flex: 1;
+            max-width: 400px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 9px 14px 9px 36px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 13px;
+            background: var(--bg-secondary);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--bg);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            width: 16px;
+            height: 16px;
+        }
+
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-top: 4px;
+            max-height: 300px;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
+            display: none;
+            z-index: 1000;
+        }
+
+        .search-results.show {
+            display: block;
+        }
+
+        .search-item {
+            padding: 10px 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .search-item:last-child {
+            border: none;
+        }
+
+        .search-item:hover {
+            background: var(--bg-secondary);
+        }
+
+        .search-tag {
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .search-tag.player {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .search-tag.team {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .header-stat {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-left: auto;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            min-height: calc(100vh - 54px);
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none;
+            }
+        }
+
+        .sidebar {
+            background: var(--bg);
+            border-right: 1px solid var(--border);
+            padding: 16px 0;
+            overflow-y: auto;
+        }
+
+        .nav-section {
+            margin-bottom: 16px;
+        }
+
+        .nav-title {
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            padding: 0 16px;
+            margin-bottom: 6px;
+        }
+
+        .nav-item {
+            width: 100%;
+            padding: 9px 16px;
+            background: none;
+            border: none;
+            text-align: left;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 13px;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.15s;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-secondary);
+        }
+
+        .nav-item.active {
+            background: rgba(37, 99, 235, 0.08);
+            color: var(--primary);
+        }
+
+        .nav-badge {
+            font-size: 9px;
+            font-weight: 600;
+            padding: 2px 5px;
+            border-radius: 3px;
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--success);
+        }
+
+        .main {
+            padding: 20px 28px;
+            max-width: 1000px;
+        }
+
+        .builder {
+            background: var(--bg);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 16px;
+        }
+
+        .builder-header {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .builder-title {
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .builder-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-left: auto;
+        }
+
+        .builder-body {
+            padding: 18px;
+        }
+
+        /* Toggle Section */
+        .toggle-section {
+            background: var(--bg-tertiary);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 18px;
+        }
+
+        .toggle-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toggle-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .toggle-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .toggle-btn {
+            padding: 8px 14px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .toggle-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .toggle-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .toggle-btn .meta {
+            font-size: 10px;
+            opacity: 0.7;
+        }
+
+        /* Filters Row */
+        .filters-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .filter-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .filter-label {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .filter-select,
+        .filter-input {
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 12px;
+            font-family: inherit;
+            min-width: 120px;
+            background: var(--bg);
+        }
+
+        .filter-select:focus,
+        .filter-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* URL Preview */
+        .url-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-top: 16px;
+        }
+
+        .url-text {
+            flex: 1;
+            font-family: 'SF Mono', Consolas, monospace;
+            font-size: 12px;
+            color: var(--text);
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .btn {
+            padding: 9px 16px;
+            border: none;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-secondary);
+        }
+
+        /* Response */
+        .response {
+            margin-top: 16px;
+        }
+
+        .response-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .response-title {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .status {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 4px;
+        }
+
+        .status.ok {
+            background: rgba(34, 197, 94, 0.12);
+            color: var(--success);
+        }
+
+        .status.err {
+            background: rgba(239, 68, 68, 0.12);
+            color: var(--error);
+        }
+
+        .status.wait {
+            background: rgba(37, 99, 235, 0.12);
+            color: var(--primary);
+        }
+
+        .time {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .response-body {
+            background: #1e293b;
+            border-radius: 8px;
+            padding: 16px;
+            font-family: 'SF Mono', Consolas, monospace;
+            font-size: 12px;
+            line-height: 1.7;
+            color: #e2e8f0;
+            max-height: 400px;
+            overflow: auto;
+            white-space: pre-wrap;
+        }
+
+        .json-key {
+            color: #7dd3fc;
+        }
+
+        .json-str {
+            color: #86efac;
+        }
+
+        .json-num {
+            color: #fbbf24;
+        }
+
+        .json-bool {
+            color: #c4b5fd;
+        }
+
+        .json-null {
+            color: #f87171;
+        }
+
+        .loader {
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .empty-msg {
+            padding: 16px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="logo">VCT <span>Pro</span> API</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-left:16px;">
+            <span
+                style="font-size:12px;color:var(--text-muted);background:var(--bg-tertiary);padding:4px 10px;border-radius:4px;">12
+                Endpoints</span>
+        </div>
+        <div style="margin-left:auto;display:flex;align-items:center;gap:16px;">
+            <button class="btn btn-secondary" onclick="showAbout()" style="display:flex;align-items:center;gap:6px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M12 16v-4"></path>
+                    <path d="M12 8h.01"></path>
+                </svg>
+                About
+            </button>
+            <a href="/static/api-reference.md" download="VCT-Pro-API-Reference.md" class="btn btn-secondary"
+                style="text-decoration:none;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Export Docs
+            </a>
+            <div class="header-stat"><span id="reqCount">0</span> requests</div>
+        </div>
+    </header>
+
+    <div class="layout">
+        <nav class="sidebar" id="sidebar"></nav>
+        <main class="main">
+            <div class="builder">
+                <div class="builder-header">
+                    <span class="builder-title" id="epTitle">Select an Endpoint</span>
+                    <span class="builder-desc" id="epDesc"></span>
+                </div>
+                <div class="builder-body">
+                    <div id="toggles"></div>
+                    <div class="url-row">
+                        <span class="url-text" id="urlText">http://localhost:8001/api/v1/...</span>
+                        <button class="btn btn-secondary" onclick="copyUrl()">Copy</button>
+                        <button class="btn btn-primary" id="sendBtn" onclick="send()">Send</button>
+                    </div>
+                    <div class="response">
+                        <div class="response-header">
+                            <span class="response-title">Response</span>
+                            <span class="status wait" id="status">Ready</span>
+                            <span class="time" id="time"></span>
+                            <button class="btn btn-secondary" style="margin-left:auto;padding:6px 10px;font-size:11px"
+                                onclick="copyRes()">Copy</button>
+                        </div>
+                        <pre class="response-body" id="output">// Click "Send" to make a request</pre>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const BASE = window.location.origin;
+        let reqCount = 0;
+        let current = null;
+        let params = {};
+
+        // All endpoints with their toggleable options
+        const endpoints = {
+            matches: {
+                title: 'Matches',
+                items: [
+                    {
+                        id: 'matches-detail',
+                        name: '🔍 Match Details',
+                        path: '/api/v1/matches/{match_id}',
+                        desc: 'Detailed match info',
+                        toggles: [
+                            { type: 'input', param: 'match_id', label: 'Match ID', placeholder: '530935', required: true }
+                        ]
+                    }
+                ]
+            },
+            players: {
+                title: 'Players',
+                items: [
+                    {
+                        id: 'player-profile',
+                        name: '👤 Player Profile',
+                        path: '/api/v1/players/{player_id}',
+                        desc: 'Player info & team',
+                        toggles: [
+                            {
+                                type: 'chips', param: 'player_id', label: 'Popular Players', required: true, chips: [
+                                    { v: '9', l: 'TenZ', m: 'SEN' }, { v: '881', l: 'yay', m: 'C9' }, { v: '26171', l: 'Demon1', m: 'EG' },
+                                    { v: '8480', l: 'Aspas', m: 'LOUD' }, { v: '573', l: 'cNed', m: 'FNC' }, { v: '7378', l: 'jinggg', m: 'PRX' }
+                                ]
+                            },
+                            { type: 'input', param: 'player_id', label: 'Or enter ID', placeholder: '9' }
+                        ]
+                    },
+                    {
+                        id: 'player-agents',
+                        name: '🎯 Agent Stats',
+                        path: '/api/v1/players/{player_id}/agents',
+                        desc: 'Agent usage & performance',
+                        toggles: [
+                            {
+                                type: 'chips', param: 'player_id', label: 'Popular Players', required: true, chips: [
+                                    { v: '9', l: 'TenZ' }, { v: '881', l: 'yay' }, { v: '26171', l: 'Demon1' }, { v: '8480', l: 'Aspas' }
+                                ]
+                            },
+                            { type: 'input', param: 'player_id', label: 'Or enter ID', placeholder: '9' },
+                            { type: 'select', param: 'timespan', label: 'Time Period', options: [{ v: 'all', l: 'All Time' }, { v: '60d', l: '60 Days' }, { v: '90d', l: '90 Days' }], default: 'all' }
+                        ]
+                    },
+                    {
+                        id: 'player-matches',
+                        name: '🏆 Match History',
+                        path: '/api/v1/players/{player_id}/matches',
+                        desc: 'Recent matches played',
+                        toggles: [
+                            {
+                                type: 'chips', param: 'player_id', label: 'Popular Players', required: true, chips: [
+                                    { v: '9', l: 'TenZ' }, { v: '881', l: 'yay' }, { v: '26171', l: 'Demon1' }
+                                ]
+                            },
+                            { type: 'input', param: 'player_id', label: 'Or enter ID', placeholder: '9' },
+                            { type: 'select', param: 'limit', label: 'Show', options: [{ v: '10', l: '10' }, { v: '20', l: '20' }, { v: '50', l: '50' }], default: '20' }
+                        ]
+                    }
+                ]
+            },
+            teams: {
+                title: 'Teams',
+                items: [
+                    {
+                        id: 'team-info',
+                        name: '🏆 Team Info',
+                        path: '/api/v1/teams/{team_id}',
+                        desc: 'Team details',
+                        toggles: [
+                            {
+                                type: 'chips', param: 'team_id', label: 'Top Teams', required: true, chips: [
+                                    { v: '2', l: 'Sentinels', m: 'NA' }, { v: '6961', l: 'LOUD', m: 'BR' }, { v: '2593', l: 'Fnatic', m: 'EU' },
+                                    { v: '17', l: 'Gen.G', m: 'KR' }, { v: '624', l: 'Paper Rex', m: 'APAC' }, { v: '8185', l: 'DRX', m: 'KR' }
+                                ]
+                            },
+                            { type: 'input', param: 'team_id', label: 'Or enter ID', placeholder: '2' }
+                        ]
+                    },
+                    {
+                        id: 'team-roster',
+                        name: '👥 Roster',
+                        path: '/api/v1/teams/{team_id}/roster',
+                        desc: 'Current players',
+                        toggles: [
+                            {
+                                type: 'chips', param: 'team_id', label: 'Top Teams', required: true, chips: [
+                                    { v: '2', l: 'Sentinels' }, { v: '6961', l: 'LOUD' }, { v: '2593', l: 'Fnatic' }, { v: '17', l: 'Gen.G' }
+                                ]
+                            },
+                            { type: 'input', param: 'team_id', label: 'Or enter ID', placeholder: '2' }
+                        ]
+                    }
+                ]
+            },
+            events: {
+                title: 'Events',
+                items: [
+                    {
+                        id: 'events-list',
+                        name: '🎪 Browse Events',
+                        path: '/api/v1/events',
+                        desc: 'List all tournaments',
+                        toggles: [
+                            { type: 'select', param: 'limit', label: 'Show', options: [{ v: '10', l: '10' }, { v: '20', l: '20' }, { v: '50', l: '50' }], default: '20' }
+                        ]
+                    },
+                    {
+                        id: 'event-detail',
+                        name: '📄 Event Details',
+                        path: '/api/v1/events/{event_id}',
+                        desc: 'Specific event info',
+                        toggles: [
+                            { type: 'input', param: 'event_id', label: 'Event ID', placeholder: '2094', required: true }
+                        ]
+                    },
+                    {
+                        id: 'event-teams',
+                        name: '👥 Event Teams',
+                        path: '/api/v1/events/{event_id}/teams',
+                        desc: 'Participating teams',
+                        toggles: [
+                            { type: 'input', param: 'event_id', label: 'Event ID', placeholder: '2094', required: true }
+                        ]
+                    }
+                ]
+            },
+            other: {
+                title: 'Utilities',
+                items: [
+                    { id: 'news', name: '📰 News', path: '/api/v1/news', desc: 'Latest esports news', toggles: [] },
+                    {
+                        id: 'search',
+                        name: '🔍 Search',
+                        path: '/api/v1/search',
+                        desc: 'Find players, teams',
+                        toggles: [
+                            { type: 'input', param: 'q', label: 'Search Query', placeholder: 'TenZ', required: true },
+                            { type: 'select', param: 'type', label: 'Type', options: [{ v: 'all', l: 'All' }, { v: 'players', l: 'Players' }, { v: 'teams', l: 'Teams' }], default: 'all' },
+                            { type: 'select', param: 'limit', label: 'Limit', options: [{ v: '5', l: '5' }, { v: '10', l: '10' }, { v: '20', l: '20' }], default: '10' }
+                        ]
+                    },
+                    { id: 'health', name: '💚 Health', path: '/health', desc: 'API status check', toggles: [] }
+                ]
+            }
+        };
+
+        function init() {
+            renderSidebar();
+            select(endpoints.matches.items[0]);
+        }
+
+        function renderSidebar() {
+            let html = '';
+            for (const [cat, data] of Object.entries(endpoints)) {
+                html += `<div class="nav-section"><div class="nav-title">${data.title}</div>`;
+                for (const item of data.items) {
+                    html += `<button class="nav-item" data-id="${item.id}">
+                        <span class="nav-badge">GET</span>${item.name}
+                    </button>`;
+                }
+                html += '</div>';
+            }
+            document.getElementById('sidebar').innerHTML = html;
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.onclick = () => {
+                    const item = findEndpoint(btn.dataset.id);
+                    if (item) select(item);
+                };
+            });
+        }
+
+        function findEndpoint(id) {
+            for (const data of Object.values(endpoints)) {
+                const found = data.items.find(x => x.id === id);
+                if (found) return found;
+            }
+            return null;
+        }
+
+        function select(item) {
+            current = item;
+            params = {};
+
+            // Set defaults
+            for (const t of item.toggles) {
+                if (t.default) params[t.param] = t.default;
+            }
+
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.id === item.id);
+            });
+
+            document.getElementById('epTitle').textContent = item.name;
+            document.getElementById('epDesc').textContent = item.desc;
+
+            renderToggles(item);
+            updateUrl();
+        }
+
+        function renderToggles(item) {
+            if (!item.toggles.length) {
+                document.getElementById('toggles').innerHTML = '<div class="empty-msg">No parameters needed - just click Send!</div>';
+                return;
+            }
+
+            let html = '<div class="toggle-section">';
+            for (const t of item.toggles) {
+                if (t.type === 'chips') {
+                    html += `<div class="toggle-title">${t.required ? '⚡' : '🔧'} ${t.label} ${t.required ? '<span style="color:var(--error);font-size:10px">(required)</span>' : ''}</div>`;
+                    html += '<div class="toggle-group">';
+                    for (const chip of t.chips) {
+                        const isActive = params[t.param] === chip.v;
+                        html += `<button class="toggle-btn ${isActive ? 'active' : ''}" onclick="setParam('${t.param}','${chip.v}',this)">
+                            ${chip.l} ${chip.m ? `<span class="meta">${chip.m}</span>` : ''}
+                        </button>`;
+                    }
+                    html += '</div>';
+                } else if (t.type === 'select') {
+                    html += `<div class="filters-row" style="margin-bottom:12px">
+                        <div class="filter-item">
+                            <label class="filter-label">${t.label}</label>
+                            <select class="filter-select" onchange="setParam('${t.param}',this.value)">
+                                ${t.options.map(o => `<option value="${o.v}" ${params[t.param] === o.v ? 'selected' : ''}>${o.l}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>`;
+                } else if (t.type === 'input') {
+                    html += `<div class="filters-row" style="margin-bottom:12px">
+                        <div class="filter-item">
+                            <label class="filter-label">${t.label} ${t.required ? '<span style="color:var(--error)">*</span>' : ''}</label>
+                            <input class="filter-input" type="text" placeholder="${t.placeholder || ''}" 
+                                value="${params[t.param] || ''}" oninput="setParam('${t.param}',this.value)">
+                        </div>
+                    </div>`;
+                }
+            }
+            html += '</div>';
+            document.getElementById('toggles').innerHTML = html;
+        }
+
+        function setParam(key, val, btn) {
+            params[key] = val;
+
+            // Update chip active states
+            if (btn) {
+                const group = btn.parentElement;
+                group.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            }
+
+            // Also update any input field for this param
+            document.querySelectorAll('.filter-input').forEach(inp => {
+                if (inp.oninput.toString().includes(key)) {
+                    inp.value = val;
+                }
+            });
+
+            updateUrl();
+        }
+
+        function updateUrl() {
+            if (!current) return;
+            let url = BASE + current.path;
+            const query = [];
+
+            for (const [k, v] of Object.entries(params)) {
+                if (url.includes(`{${k}}`)) {
+                    url = url.replace(`{${k}}`, v || `{${k}}`);
+                } else if (v && v !== 'all') {
+                    query.push(`${k}=${encodeURIComponent(v)}`);
+                }
+            }
+
+            if (query.length) url += '?' + query.join('&');
+            document.getElementById('urlText').textContent = url;
+        }
+
+        async function send() {
+            const url = document.getElementById('urlText').textContent;
+            const status = document.getElementById('status');
+            const time = document.getElementById('time');
+            const output = document.getElementById('output');
+            const btn = document.getElementById('sendBtn');
+
+            if (url.includes('{')) {
+                status.className = 'status err';
+                status.textContent = 'Missing';
+                output.textContent = '// Please fill in the required parameters (marked with *)';
+                return;
+            }
+
+            btn.innerHTML = '<span class="loader"></span>';
+            btn.disabled = true;
+            status.className = 'status wait';
+            status.textContent = 'Loading...';
+
+            const start = performance.now();
+            try {
+                const res = await fetch(url);
+                const ms = Math.round(performance.now() - start);
+                const data = await res.json();
+
+                status.className = res.ok ? 'status ok' : 'status err';
+                status.textContent = res.ok ? `${res.status} OK` : `${res.status} Error`;
+                time.textContent = `${ms}ms`;
+                output.innerHTML = highlight(JSON.stringify(data, null, 2));
+                reqCount++;
+                document.getElementById('reqCount').textContent = reqCount;
+            } catch (e) {
+                status.className = 'status err';
+                status.textContent = 'Error';
+                output.textContent = `Error: ${e.message}`;
+            }
+
+            btn.innerHTML = 'Send';
+            btn.disabled = false;
+        }
+
+        function highlight(json) {
+            return json.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, m => {
+                let c = 'json-num';
+                if (/^"/.test(m)) c = /:$/.test(m) ? 'json-key' : 'json-str';
+                else if (/true|false/.test(m)) c = 'json-bool';
+                else if (/null/.test(m)) c = 'json-null';
+                return `<span class="${c}">${m}</span>`;
+            });
+        }
+
+
+
+        function copyUrl() { navigator.clipboard.writeText(document.getElementById('urlText').textContent); }
+        function copyRes() { navigator.clipboard.writeText(document.getElementById('output').textContent); }
+
+        function showAbout() {
+            const modal = document.getElementById('aboutModal');
+            modal.style.display = 'flex';
+        }
+
+        function hideAbout() {
+            const modal = document.getElementById('aboutModal');
+            modal.style.display = 'none';
+        }
+
+        init();
+    </script>
+
+    <!-- About Modal -->
+    <div id="aboutModal"
+        style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:1000;align-items:center;justify-content:center;"
+        onclick="if(event.target===this)hideAbout()">
+        <div
+            style="background:var(--bg);border-radius:12px;padding:32px;max-width:500px;width:90%;max-height:80vh;overflow-y:auto;box-shadow:0 25px 50px -12px rgba(0,0,0,0.25);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+                <h2 style="font-size:20px;font-weight:700;">About VCT Pro API</h2>
+                <button onclick="hideAbout()" style="background:none;border:none;cursor:pointer;padding:4px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <p style="color:var(--text-muted);margin-bottom:20px;line-height:1.6;">
+                An open-source FastAPI backend for Valorant esports data. Built for developers who want to create
+                Valorant apps without worrying about data sources.
+            </p>
+
+            <h3
+                style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:12px;text-transform:uppercase;letter-spacing:0.5px;">
+                📊 Data Sources</h3>
+            <div style="background:var(--bg-secondary);border-radius:8px;padding:16px;margin-bottom:20px;">
+                <div style="display:flex;flex-direction:column;gap:12px;">
+                    <a href="https://github.com/Vanshbordia/vlrdevapi" target="_blank"
+                        style="display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);">
+                        <span
+                            style="background:var(--primary);color:white;padding:4px 8px;border-radius:4px;font-size:11px;font-weight:600;">PRIMARY</span>
+                        <span style="font-weight:500;">vlrdevapi</span>
+                        <span style="color:var(--text-muted);font-size:13px;">by Vansh Bordia</span>
+                    </a>
+                    <a href="https://vlrggapi.vercel.app" target="_blank"
+                        style="display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);">
+                        <span
+                            style="background:var(--text-muted);color:white;padding:4px 8px;border-radius:4px;font-size:11px;font-weight:600;">NEWS</span>
+                        <span style="font-weight:500;">vlrggapi</span>
+                        <span style="color:var(--text-muted);font-size:13px;">REST API</span>
+                    </a>
+                    <a href="https://vlr.gg" target="_blank"
+                        style="display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);">
+                        <span
+                            style="background:#ff4655;color:white;padding:4px 8px;border-radius:4px;font-size:11px;font-weight:600;">SOURCE</span>
+                        <span style="font-weight:500;">VLR.gg</span>
+                        <span style="color:var(--text-muted);font-size:13px;">Original data provider</span>
+                    </a>
+                </div>
+            </div>
+
+            <h3
+                style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:12px;text-transform:uppercase;letter-spacing:0.5px;">
+                🛠️ Built With</h3>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;">
+                <span
+                    style="background:var(--bg-tertiary);padding:6px 12px;border-radius:6px;font-size:12px;font-weight:500;">Python
+                    3.11+</span>
+                <span
+                    style="background:var(--bg-tertiary);padding:6px 12px;border-radius:6px;font-size:12px;font-weight:500;">FastAPI</span>
+                <span
+                    style="background:var(--bg-tertiary);padding:6px 12px;border-radius:6px;font-size:12px;font-weight:500;">Pydantic</span>
+                <span
+                    style="background:var(--bg-tertiary);padding:6px 12px;border-radius:6px;font-size:12px;font-weight:500;">HTTPX</span>
+            </div>
+
+            <div style="border-top:1px solid var(--border);padding-top:16px;text-align:center;">
+                <p style="color:var(--text-muted);font-size:12px;">
+                    Not affiliated with Riot Games or VLR.gg<br>
+                    <a href="https://github.com/yourusername/vct-pro-api-foundation" target="_blank"
+                        style="color:var(--primary);text-decoration:none;font-weight:500;">⭐ Star on GitHub</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
